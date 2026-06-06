@@ -1,0 +1,35 @@
+services:
+  payment_gate_1:
+    build: ./app
+    environment:
+      - SERVICE_NAME=GATEWAY-PAYMENT-LAMBAT
+      - DELAY_MS=2000
+    ports:
+      - "3011:3000"  # <-- Diubah ke 3011 agar tidak bentrok
+
+  payment_gate_2:
+    build: ./app
+    environment:
+      - SERVICE_NAME=GATEWAY-SEAT-CEPAT
+      - DELAY_MS=100
+    ports:
+      - "3012:3000"  # <-- Diubah ke 3012 agar tidak bentrok
+
+  payment_gate_3:
+    build: ./app
+    environment:
+      - SERVICE_NAME=GATEWAY-CATALOG-CEPAT
+      - DELAY_MS=100
+    ports:
+      - "3013:3000"  # <-- Tetap menggunakan port aman 3013
+
+  load_balancer:
+    image: nginx:alpine
+    volumes:
+      - ./nginx/nginx-least-connection.conf:/etc/nginx/conf.d/default.conf:ro
+    ports:
+      - "8080:80"
+    depends_on:
+      - payment_gate_1
+      - payment_gate_2
+      - payment_gate_3
